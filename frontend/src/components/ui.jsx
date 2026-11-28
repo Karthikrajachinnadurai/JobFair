@@ -21,7 +21,12 @@ export function SuccessBox({ message, onClose }) {
 }
 
 export function Loading({ text = 'Loading…' }) {
-  return <div className="muted pad">{text}</div>
+  return (
+    <div className="loading muted" role="status">
+      <span className="spinner" aria-hidden="true" />
+      {text}
+    </div>
+  )
 }
 
 export function Modal({ title, onClose, children, width = 520 }) {
