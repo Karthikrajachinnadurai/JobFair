@@ -16,33 +16,36 @@ AUTO_SYNC = os.getenv("AUTO_SYNC_ENABLED", "true").lower() == "true"
 SEND_MAIL = os.getenv("SEND_MAIL", "false").lower() == "true"
 
 lock = asyncio.Lock()
-last_run = {"time": None, "saved": 0, "bad": 0, "mailed": 0, "error": None}
+last_run = {"time": None, "full": None, "saved": 0, "bad": 0, "mailed": 0, "error": None}
 
 
-def one_cycle():
+def one_cycle(full=False):
     """The real work: runs in a background thread."""
-    saved, skipped, bad = run_sync()
+    saved, skipped, bad = run_sync(full)
     sent, failed = run_mail_sync() if SEND_MAIL else (0, 0)
     return len(saved), len(bad), sent
 
 
-async def run_once():
+async def run_once(full=False):
     async with lock:                       # never run two cycles at the same time
         try:
-            saved, bad, mailed = await asyncio.to_thread(one_cycle)
+            saved, bad, mailed = await asyncio.to_thread(one_cycle, full)
             last_run.update(time=datetime.now().isoformat(timespec="seconds"),
-                            saved=saved, bad=bad, mailed=mailed, error=None)
-            if saved or mailed:
-                print(f"{datetime.now():%H:%M:%S}  saved={saved}  bad={bad}  mailed={mailed}")
+                            full=full, saved=saved, bad=bad, mailed=mailed, error=None)
+            if saved or mailed or full:
+                print(f"{datetime.now():%H:%M:%S}  full={full}  saved={saved}  "
+                      f"bad={bad}  mailed={mailed}")
         except Exception as e:             # one failure must not stop the loop
-            last_run.update(time=datetime.now().isoformat(timespec="seconds"), error=str(e))
+            last_run.update(time=datetime.now().isoformat(timespec="seconds"),
+                            full=full, error=str(e))
             print("SYNC ERROR:", e)
 
 
 async def loop():
+    await run_once(full=True)              # first run after start: full scan (catch-up)
     while True:
-        await run_once()
         await asyncio.sleep(INTERVAL)
+        await run_once()                   # then: only new rows
 
 
 @asynccontextmanager
@@ -64,5 +67,5 @@ def health():
 
 @app.post("/import/run")
 async def import_now():
-    await run_once()
+    await run_once(full=True)              # "Sync now" = full scan, picks up fixed bad rows
     return last_run

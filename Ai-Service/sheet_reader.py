@@ -30,24 +30,25 @@ def find_columns(headers):
     return columns
 
 
-def read_rows():
-    """Return (columns, list of row dicts) from the response sheet."""
+def read_rows(start_row=2):
+    """Return (columns, records) for sheet rows from start_row to the end."""
     client = gspread.service_account(filename=config.CREDENTIALS_FILE)
     worksheet = client.open_by_key(config.SHEET_ID).get_worksheet_by_id(config.WORKSHEET_GID)
-    rows = worksheet.get_all_values()
 
-    headers = rows[0]
+    headers = worksheet.row_values(1)
     columns = find_columns(headers)
 
+    last_col = gspread.utils.rowcol_to_a1(1, len(headers)).rstrip("0123456789")  # e.g. "I"
+    rows = worksheet.get(f"A{start_row}:{last_col}")    # only these rows are downloaded
+
     records = []
-    for row_number, row in enumerate(rows[1:], start=2):
+    for offset, row in enumerate(rows):
         def cell(i):
             return row[i].strip() if i < len(row) else ""
 
         company_cell = next((cell(i) for i in columns["companies"] if cell(i)), "")
-
         records.append({
-            "row_number": row_number,
+            "row_number": start_row + offset,
             "timestamp": cell(columns["timestamp"]),
             "email": cell(columns["email"]).lower(),
             "name": cell(columns["name"]),
@@ -55,7 +56,6 @@ def read_rows():
             "qualification": cell(columns["qualification"]),
             "companies_raw": company_cell,
         })
-
     return columns, records
 
 
