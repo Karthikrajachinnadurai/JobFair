@@ -4,7 +4,6 @@ import Layout from './components/Layout'
 import Login from './pages/Login'
 import Dashboard from './pages/admin/Dashboard'
 import Companies from './pages/admin/Companies'
-import Qualifications from './pages/admin/Qualifications'
 import Candidates from './pages/admin/Candidates'
 import NewCandidate from './pages/admin/NewCandidate'
 import CandidateDetail from './pages/admin/CandidateDetail'
@@ -38,7 +37,6 @@ export default function App() {
           <Route path="/admin" element={<RequireRole roles={['ADMIN']}><Layout /></RequireRole>}>
             <Route index element={<Dashboard />} />
             <Route path="companies" element={<Companies />} />
-            <Route path="qualifications" element={<Qualifications />} />
             <Route path="candidates" element={<Candidates />} />
             <Route path="candidates/new" element={<NewCandidate />} />
             <Route path="candidates/:id" element={<CandidateDetail />} />

@@ -7,7 +7,6 @@ const MENUS = {
   ADMIN: [
     ['/admin', 'Dashboard', true, 'dashboard'],
     ['/admin/companies', 'Companies', false, 'building'],
-    ['/admin/qualifications', 'Qualifications', false, 'cap'],
     ['/admin/candidates', 'Candidates', false, 'users'],
     ['/admin/helpdesk', 'Help desk', false, 'lifebuoy'],
     ['/admin/logins', 'Logins', false, 'key'],
