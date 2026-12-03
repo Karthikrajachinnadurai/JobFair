@@ -82,7 +82,7 @@ export default function Companies() {
   }, [companies.data, search, filter])
 
   async function setAbsent(c, value) {
-    const verb = value ? 'Mark ' + c.name + ' as ABSENT? Candidates who chose it can then be moved by the help desk.' : 'Mark ' + c.name + ' as present again?'
+    const verb = value ? 'Mark ' + c.name + ' as ABSENT? Candidates who chose it can then be moved by the help desk.' : 'Mark ' + c.name + ' as present?'
     if (!window.confirm(verb)) return
     setError(null)
     try {
@@ -111,7 +111,7 @@ export default function Companies() {
       <div className="page-head">
         <div>
           <h1>Companies</h1>
-          <p className="muted">Mark a company absent when it does not turn up; the help desk can then replace it for each candidate.</p>
+          <p className="muted">Companies start absent; mark a company present when it arrives on job fair day. Absent companies can be replaced by the help desk.</p>
         </div>
         <button className="btn btn-primary" onClick={() => setEditing('new')} disabled={!courses.data}>Add company</button>
       </div>

@@ -48,7 +48,7 @@ export function Modal({ title, onClose, children, width = 520 }) {
   )
 }
 
-const STATUS_LABEL = { PENDING: 'Pending', SHORTLISTED: 'Shortlisted', SELECTED: 'Selected', REJECTED: 'Rejected' }
+const STATUS_LABEL = { PENDING: 'Applied', SHORTLISTED: 'Appeared', SELECTED: 'Selected', REJECTED: 'Rejected' }
 
 export function statusLabel(s) {
   return STATUS_LABEL[s] || s

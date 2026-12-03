@@ -31,12 +31,10 @@ export default function Dashboard() {
       {loading && !data ? <Loading /> : data && (
         <>
           <div className="stats">
-            <StatCard label="Candidates" value={data.students} tone="blue" />
+            <StatCard label="Present candidates" value={data.presentStudents} tone="blue" />
             <StatCard label="Registrations" value={data.registrations} />
-            <StatCard label="Companies" value={data.companies} />
+            <StatCard label="Present companies" value={data.presentCompanies} tone="ok" />
             <StatCard label="Absent companies" value={data.absentCompanies} tone={data.absentCompanies ? 'bad' : undefined} />
-            <StatCard label="Pending" value={data.pending} />
-            <StatCard label="Shortlisted" value={data.shortlisted} tone="warn" />
             <StatCard label="Selected" value={data.selected} tone="ok" />
             <StatCard label="Rejected" value={data.rejected} tone="bad" />
           </div>
@@ -56,8 +54,7 @@ export default function Dashboard() {
                 <tr>
                   <th>Company</th>
                   <th className="num">Registered</th>
-                  <th className="num">Pending</th>
-                  <th className="num">Shortlisted</th>
+                  <th className="num">Appeared</th>
                   <th className="num">Selected</th>
                   <th className="num">Rejected</th>
                 </tr>
@@ -67,13 +64,12 @@ export default function Dashboard() {
                   <tr key={c.companyId} className={c.absent ? 'row-absent' : ''}>
                     <td>{c.name} {c.absent && <AbsentBadge />}</td>
                     <td className="num"><strong>{c.total}</strong></td>
-                    <td className="num">{c.pending}</td>
                     <td className="num">{c.shortlisted}</td>
                     <td className="num">{c.selected}</td>
                     <td className="num">{c.rejected}</td>
                   </tr>
                 ))}
-                {rows.length === 0 && <tr><td colSpan="6" className="muted">No companies match.</td></tr>}
+                {rows.length === 0 && <tr><td colSpan="5" className="muted">No companies match.</td></tr>}
               </tbody>
             </table>
           </div>

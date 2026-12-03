@@ -7,8 +7,10 @@ import java.util.List;
 /** Admin live view. Every number is counted from the tables. */
 public record DashboardResponse(
         long students,
+        long presentStudents,
         long registrations,
         long companies,
+        long presentCompanies,
         long absentCompanies,
         long pending,
         long shortlisted,
