@@ -70,12 +70,16 @@ public class AdminReportService {
                 })
                 .toList();
         long totalRegistrations = totals.values().stream().mapToLong(Long::longValue).sum();
+        long absentCompanies = companyRepository.countByAbsentTrue();
+        long presentCompanies = Math.max(0L, companies.size() - absentCompanies);
 
         return new DashboardResponse(
                 studentRepository.count(),
+                registrationRepository.countPresentCandidates(),
                 totalRegistrations,
                 companies.size(),
-                companyRepository.countByAbsentTrue(),
+                presentCompanies,
+                absentCompanies,
                 totals.getOrDefault(RegistrationStatus.PENDING, 0L),
                 totals.getOrDefault(RegistrationStatus.SHORTLISTED, 0L),
                 totals.getOrDefault(RegistrationStatus.SELECTED, 0L),
@@ -114,7 +118,7 @@ public class AdminReportService {
             Student s = r.getStudent();
             Company c = r.getCompany();
             line(sb, s.getName(), s.getEmail(), s.getPhone(), s.getCourse().getName(), c.getName(),
-                    c.isAbsent() ? "yes" : "no", r.getStatus().name(), String.valueOf(s.getCreatedAt()));
+                    c.isAbsent() ? "yes" : "no", statusLabel(r.getStatus()), String.valueOf(s.getCreatedAt()));
         }
         return sb.toString();
     }
@@ -124,15 +128,23 @@ public class AdminReportService {
         Map<Long, Company> byId = companyRepository.findAllByOrderByNameAsc().stream()
                 .collect(Collectors.toMap(Company::getId, c -> c));
         StringBuilder sb = new StringBuilder();
-        line(sb, "Company", "Absent", "Qualifications", "Candidates", "Pending", "Shortlisted", "Selected", "Rejected");
+        line(sb, "Company", "Absent", "Qualifications", "Registered", "Appeared", "Selected", "Rejected");
         for (CompanyStats s : d.perCompany()) {
             Company c = byId.get(s.companyId());
             String quals = c.getCourses().stream().map(Course::getName).sorted().collect(Collectors.joining(" | "));
             line(sb, c.getName(), c.isAbsent() ? "yes" : "no", quals, String.valueOf(s.total()),
-                    String.valueOf(s.pending()), String.valueOf(s.shortlisted()),
-                    String.valueOf(s.selected()), String.valueOf(s.rejected()));
+                    String.valueOf(s.shortlisted()), String.valueOf(s.selected()), String.valueOf(s.rejected()));
         }
         return sb.toString();
+    }
+
+    private static String statusLabel(RegistrationStatus status) {
+        return switch (status) {
+            case PENDING -> "Applied";
+            case SHORTLISTED -> "Appeared";
+            case SELECTED -> "Selected";
+            case REJECTED -> "Rejected";
+        };
     }
 
     private String eligibilityCsv() {

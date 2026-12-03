@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api, qs } from '../../api'
 import { useLoad } from '../../hooks'
-import { ErrorBox, Loading, StatCard, StatusBadge, SuccessBox, formatTime } from '../../components/ui'
+import { ErrorBox, Loading, StatCard, StatusBadge, SuccessBox, formatTime, statusLabel } from '../../components/ui'
 
 const ACTIONS = {
-  SHORTLISTED: ['Shortlist', 'btn-warn'],
+  SHORTLISTED: ['Appeared', 'btn-warn'],
   SELECTED: ['Select', 'btn-ok'],
   REJECTED: ['Reject', 'btn-danger'],
 }
@@ -33,7 +33,7 @@ export default function CompanyHome() {
     setError(null)
     try {
       await api('/api/company/registrations/' + row.registrationId, { method: 'PATCH', body: { status: next } })
-      setMessage(row.name + ' is now ' + next.toLowerCase() + '.')
+      setMessage(row.name + ' is now ' + statusLabel(next).toLowerCase() + '.')
       await Promise.all([list.reload(true), me.reload(true)])
     } catch (e) {
       setError(e.message)
@@ -59,9 +59,8 @@ export default function CompanyHome() {
 
       {c && (
         <div className="stats">
-          <StatCard label="Registered" value={c.total} tone="blue" onClick={() => setStatus('')} active={status === ''} />
-          <StatCard label="Pending" value={c.pending} onClick={() => setStatus('PENDING')} active={status === 'PENDING'} />
-          <StatCard label="Shortlisted" value={c.shortlisted} tone="warn" onClick={() => setStatus('SHORTLISTED')} active={status === 'SHORTLISTED'} />
+          <StatCard label="Applied" value={c.total} tone="blue" onClick={() => setStatus('')} active={status === ''} />
+          <StatCard label="Appeared" value={c.shortlisted} tone="warn" onClick={() => setStatus('SHORTLISTED')} active={status === 'SHORTLISTED'} />
           <StatCard label="Selected" value={c.selected} tone="ok" onClick={() => setStatus('SELECTED')} active={status === 'SELECTED'} />
           <StatCard label="Rejected" value={c.rejected} tone="bad" onClick={() => setStatus('REJECTED')} active={status === 'REJECTED'} />
         </div>

@@ -35,6 +35,14 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     boolean existsByCompany_Id(Long companyId);
 
+    /** Distinct candidates who have moved past PENDING (Appeared / Selected / Rejected) at least once. */
+    @Query("""
+            select count(distinct r.student.id)
+            from Registration r
+            where r.status <> com.megajobfair.domain.enums.RegistrationStatus.PENDING
+            """)
+    long countPresentCandidates();
+
     /** Company portal: its own candidates, filtered by status and by name/email. */
     @Query("""
             select r from Registration r
