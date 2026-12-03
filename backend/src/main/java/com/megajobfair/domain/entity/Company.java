@@ -25,9 +25,9 @@ public class Company {
     @Column(nullable = false, unique = true, length = 150)
     private String name;
 
-    /** Marked by the admin when the company did not turn up. Only absent companies can be replaced. */
+    /** Starts absent; marked present by the admin on job fair day. Absent companies can be replaced. */
     @Column(nullable = false)
-    private boolean absent = false;
+    private boolean absent = true;
 
     /** The qualifications this company accepts (eligibility). */
     @ManyToMany
